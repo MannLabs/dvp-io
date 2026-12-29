@@ -94,3 +94,17 @@ def test_read_czi_scene_error(dataset: str, scene: int | None) -> None:
     """Test to read a non-existent scene from a multi-scene czi image"""
     with pytest.raises(ValueError, match="not found in CZI file"):
         read_czi(dataset, scene=scene)
+
+
+def test_read_czi__dtype_mixed_channels(tmp_path) -> None:
+    """The declared data type matches the pixel type of the selected channels"""
+    path = str(tmp_path / "mixed.czi")
+    with pyczi.create_czi(path) as czi:
+        czi.write(np.full((10, 12, 1), 200, dtype=np.uint8), plane={"C": 0})
+        czi.write(np.full((10, 12, 1), 60000, dtype=np.uint16), plane={"C": 1})
+
+    gray8, mixed = read_czi(path, channels=0), read_czi(path, channels=[0, 1])
+
+    assert gray8.dtype == gray8.compute().dtype == np.uint8
+    assert mixed.dtype == mixed.compute().dtype == np.uint16
+    assert mixed[:, 0, 0].compute().values.tolist() == [200, 60000]

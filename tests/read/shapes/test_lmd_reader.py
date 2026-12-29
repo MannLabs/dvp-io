@@ -1,6 +1,7 @@
 import geopandas as gpd
 import numpy as np
 import pytest
+import spatialdata as sd
 from numpy.typing import NDArray
 from scipy.optimize import linear_sum_assignment as lsa
 from scipy.spatial.distance import cdist
@@ -74,3 +75,13 @@ def test_read_lmd_transformation(path: str, calibration_points: NDArray[np.float
 
     assert "to_lmd" in lmd_shapes.attrs.get("transform")
     assert isinstance(lmd_shapes.attrs.get("transform").get("to_lmd"), BaseTransformation)
+
+
+def test_read_lmd__write_zarr(tmp_path) -> None:
+    calibration_points = PointsModel.parse(np.array([[0, 200], [200, 200], [200, 0]]))
+    shapes = read_lmd("./data/triangles/collection.xml", calibration_points)
+
+    sd.SpatialData(shapes={"shapes": shapes}).write(tmp_path / "sdata.zarr")
+    result = sd.read_zarr(tmp_path / "sdata.zarr")["shapes"]
+
+    np.testing.assert_allclose(result.attrs["lmd_calibration_points"], shapes.attrs["lmd_calibration_points"])

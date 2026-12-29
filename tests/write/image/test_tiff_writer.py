@@ -181,3 +181,26 @@ class TestWriteOmeTiff:
             assert photometric_type == "rgb"
         else:
             assert photometric_type == "minisblack"
+
+    @pytest.mark.parametrize(
+        ("rgb", "photometric", "expected"), [(None, "RGB", [10, 20, 30]), (False, "MINISBLACK", [30, 20, 10])]
+    )
+    def test_write_ome_tiff__bgr(self, image_path, rgb: bool | None, photometric: str, expected: list[int]) -> None:
+        """RGB images are written as red, green, blue, unless disabled"""
+        array = np.stack([np.full((40, 50), value, dtype=np.uint8) for value in (30, 20, 10)])
+        write_ome_tiff(image_path, sd.models.Image2DModel.parse(array, dims="cyx", c_coords=["b", "g", "r"]), rgb=rgb)
+
+        with tiff.TiffFile(image_path) as img:
+            assert img.pages[0].photometric.name == photometric
+            assert img.asarray()[:, 0, 0].tolist() == expected
+
+    def test_write_ome_tiff__metadata(self, image_path, image: sd.models.Image2DModel) -> None:
+        size_c, size_y, size_x = image.shape
+        pixels = {"dimension_order": "XYCZT", "type": "double", "size_z": 1, "size_t": 1, "physical_size_x": 0.22}
+        pixels |= {"size_c": size_c, "size_y": size_y, "size_x": size_x}
+        write_ome_tiff(image_path, image, metadata={"images": [{"pixels": pixels}]})
+
+        with tiff.TiffFile(image_path) as img:
+            assert img.series[0].kind == "ome"
+            assert 'PhysicalSizeX="0.22"' in img.ome_metadata
+            assert np.array_equal(img.asarray(), image.data.compute())

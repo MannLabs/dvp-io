@@ -11,6 +11,7 @@ import spatialdata as sd
 import tifffile
 import xarray as xr
 from ome_types import OME
+from ome_types.model import TiffData
 
 
 def get_raster(raster: sd.models.Image2DModel | sd.models.Labels2DModel, level: int | None = None) -> xr.DataArray:
@@ -101,7 +102,8 @@ def write_ome_tiff(
     image
         Spatialdata Image2DModel. Only writes top-level for pyramidal images.
     metadata
-        Metadata dictionary compatible with the `OME` schema.
+        Metadata dictionary compatible with the `OME` schema. Channels of RGB images are written in the order
+        red, green, blue and must be listed accordingly.
     tile_shape
         (height, width) of each tile written to the TIFF image. Tile shape must be a multiple of 16.
     level
@@ -129,11 +131,20 @@ def write_ome_tiff(
     sd.models.Image2DModel().validate(image)
 
     # Autodetect RGB images if `rgb=None`
-    rgb = rgb or _is_rgb(image)
+    rgb = _is_rgb(image) if rgb is None else rgb
     photometric_type = "rgb" if rgb else "minisblack"
 
     image = get_raster(image, level=level)
-    metadata = OME(**metadata).to_xml() if metadata is not None else None
+    if rgb and _is_rgb(image):
+        # Channels might be stored in a different order, e.g. BGR in czi files
+        image = image[np.argsort(["rgb".index(str(c)[0].lower()) for c in sd.models.get_channel_names(image)])]
+    description = None
+    if metadata is not None:
+        ome = OME(**metadata)
+        for ome_image in ome.images:
+            # Required to recognize the file as valid OME-TIFF
+            ome_image.pixels.tiff_data_blocks = ome_image.pixels.tiff_data_blocks or [TiffData()]
+        description = ome.to_xml().encode()
 
     with tifffile.TiffWriter(path, bigtiff=True) as tw:
         tw.write(
@@ -144,4 +155,5 @@ def write_ome_tiff(
             photometric=photometric_type,
             subifds=None,
             metadata=None,
+            description=description,
         )
