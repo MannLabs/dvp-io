@@ -84,4 +84,4 @@ def test_read_lmd__write_zarr(tmp_path) -> None:
     sd.SpatialData(shapes={"shapes": shapes}).write(tmp_path / "sdata.zarr")
     result = sd.read_zarr(tmp_path / "sdata.zarr")["shapes"]
 
-    np.testing.assert_allclose(result.attrs["lmd_calibration_points"], shapes.attrs["lmd_calibration_points"])
+    assert result.geometry.geom_equals(shapes.geometry).all()
