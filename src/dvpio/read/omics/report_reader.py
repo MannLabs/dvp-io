@@ -245,7 +245,7 @@ def read_pg_table(
     ----------
     path
         Path to protein group matrix
-    reader_type
+    search_engine
         Name of engine output, pass the method name of the corresponding reader. You can
         list all available readers with the :func:`dvpio.read.omics.available_reader` helper function
     column_mapping
