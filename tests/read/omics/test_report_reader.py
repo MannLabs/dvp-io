@@ -1,9 +1,13 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
+import spatialdata as sd
 from alphabase.pg_reader.pg_reader import pg_reader_provider
 from alphabase.psm_reader.psm_reader import psm_reader_provider
 from spatialdata.models import TableModel
+from spatialdata.testing import assert_elements_are_identical
 
 from dvpio.read.omics import available_reader, parse_df, read_pg_table, read_precursor_table
 from dvpio.read.omics.report_reader import _parse_pandas_index
@@ -251,3 +255,52 @@ def test_read_pg_table(
 
     assert adata.shape == shape
     assert adata.var.shape == var_shape
+
+
+@pytest.mark.parametrize(
+    ("path", "reader_type", "func_kwargs"),
+    [
+        ("./data/omics/alphadia/alphadia.precursors.tsv", "alphadia", {}),
+        (
+            "./data/omics/diann/diann_report.tsv",
+            "diann",
+            {"intensity_column": "PG.Normalised", "protein_id_column": "Protein.Group", "raw_name_column": "File.Name"},
+        ),
+        (
+            "./data/omics/diann/diann_report.tsv",
+            "diann",
+            {
+                "intensity_column": "Precursor.Normalised",
+                "protein_id_column": "Precursor.Id",
+                "raw_name_column": "File.Name",
+            },
+        ),
+    ],
+    ids=("alphadia", "diann protein groups", "diann precursors"),
+)
+def test_read_precursor_table__roundtrip(path: str, reader_type: str, func_kwargs: dict, tmp_path: Path) -> None:
+    """Test that read_precursor_table output is preserved when writing and reading it with spatialdata"""
+    sdata_path = tmp_path / "precursors.zarr"
+    adata = read_precursor_table(path, reader_type=reader_type, **func_kwargs)
+
+    sd.SpatialData(tables={"table": adata}).write(sdata_path)
+
+    assert_elements_are_identical(sd.read_zarr(sdata_path)["table"], adata)
+
+
+@pytest.mark.parametrize(
+    ("path", "search_engine"),
+    [
+        ("./data/omics/alphadia/alphadia.protein-group.tsv", "alphadia"),
+        ("./data/omics/alphapept/alphapept.protein-group.csv", "alphapept"),
+    ],
+    ids=("alphadia", "alphapept"),
+)
+def test_read_pg_table__roundtrip(path: str, search_engine: str, tmp_path: Path) -> None:
+    """Test that read_pg_table output is preserved when writing and reading it with spatialdata"""
+    sdata_path = tmp_path / "protein_groups.zarr"
+    adata = read_pg_table(path, search_engine=search_engine)
+
+    sd.SpatialData(tables={"table": adata}).write(sdata_path)
+
+    assert_elements_are_identical(sd.read_zarr(sdata_path)["table"], adata)

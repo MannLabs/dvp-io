@@ -65,8 +65,8 @@ def transform_shapes(
     PointsModel.validate(calibration_points_target)
 
     # Convert to numpy arrays
-    calibration_points_source = calibration_points_source[["x", "y"]].to_dask_array().compute()
-    calibration_points_target = calibration_points_target[["x", "y"]].to_dask_array().compute()
+    calibration_points_source: np.ndarray = calibration_points_source[["x", "y"]].to_dask_array().compute()
+    calibration_points_target: np.ndarray = calibration_points_target[["x", "y"]].to_dask_array().compute()
 
     # (Full affine transformation) Compute scaling, rotation+reflection, translation + shearing. In this case, angles are not preserved
     # (Similarity transformation) Constrain the affine transformation to scaling, rotation+reflection, translation. In this case, angles are preserved
@@ -94,7 +94,7 @@ def transform_shapes(
     )
 
     # Store original calibration points
-    transformed_shapes.attrs["lmd_calibration_points"] = calibration_points_source
+    transformed_shapes.attrs["lmd_calibration_points"] = calibration_points_source.tolist()
 
     return transformed_shapes
 
