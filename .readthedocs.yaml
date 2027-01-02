@@ -7,6 +7,10 @@ build:
   apt_packages:
     - libssh2-1
     - libssh2-1.dev
+  jobs:
+    # Read the Docs clones shallowly without tags, which hatch-vcs needs to derive the version
+    post_checkout:
+      - git fetch --unshallow --tags || true
 sphinx:
   configuration: docs/conf.py
   # disable this for more lenient docs builds
