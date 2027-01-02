@@ -183,6 +183,16 @@ This project uses [sphinx][] with the following features:
 
 - The [myst][] extension allows to write documentation in markdown/Markedly Structured Text
 - [Numpy-style docstrings][numpydoc] (through the [napoloen][numpydoc-napoleon] extension).
+- Docstrings should contain examples in [doctest](https://docs.python.org/3/library/doctest.html) format (`>>>`) in an `Examples` section. They are executed by `pytest`, so they must run and their shown output must match.
+    - `np`, `pd` and `sd` (`spatialdata`) are available in every example without import (see `conftest.py`). Functions from `dvpio` are imported explicitly
+    - The following example data is available as well. Each docstring gets a fresh copy. An example that needs differently structured data creates its own
+        - `sdata`: {func}`spatialdata.datasets.blobs` with images of 64 x 64 pixels
+        - `shapes`: 2 cells with the columns `name`, `well`, `area` and `cell_type`
+        - `calibration_points`: 3 calibration points
+        - `czi_path`: CZI image with 2 scenes and the channels `DAPI` and `GFP`
+        - `precursor_path`: DIANN precursor report with 2 samples and 2 proteins
+        - `pg_path`: MaxQuant protein group report with raw and LFQ intensities for 2 samples and 3 proteins
+    - Examples that need a download or a local file are marked with `# doctest: +SKIP`
 - Jupyter notebooks as tutorials through [myst-nb][] (See [Tutorials with myst-nb](#tutorials-with-myst-nb-and-jupyter-notebooks))
 - [sphinx-autodoc-typehints][], to automatically reference annotated input and output types
 - Citations (like {cite:p}`Virshup_2023`) can be included with [sphinxcontrib-bibtex](https://sphinxcontrib-bibtex.readthedocs.io/)
