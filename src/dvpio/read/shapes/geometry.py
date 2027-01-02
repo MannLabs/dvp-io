@@ -45,6 +45,22 @@ def compute_transformation(
 
     affine_matrix = estimate_transform(ttype=transformation_type, src=query_points, dst=reference_points).params
 
+    # skimage only estimates similarity transformations without reflection, additionally try to fit the mirrored points
+    if transformation_type == "similarity":
+        mirror = np.diag([-1, 1, 1])
+        mirrored_points = apply_transformation(query_points, mirror)
+        affine_matrix_mirrored = (
+            estimate_transform("similarity", src=mirrored_points, dst=reference_points).params @ mirror
+        )
+
+        error, error_mirrored = (
+            np.abs(apply_transformation(query_points, matrix) - reference_points).max()
+            for matrix in (affine_matrix, affine_matrix_mirrored)
+        )
+        # Tolerance: Points on a line fit equally well with and without reflection
+        if error_mirrored < error - 1e-6 * np.ptp(reference_points, axis=0).max():
+            affine_matrix = affine_matrix_mirrored
+
     return affine_matrix
 
 

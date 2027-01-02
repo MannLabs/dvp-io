@@ -108,3 +108,11 @@ def test_affine_matrix_to_shapely__raises_incorrect_shape(matrix_shape: tuple[in
     affine_matrix = np.zeros(shape=matrix_shape)
     with pytest.raises(ValueError, match="Expected matrix of shape"):
         _ = affine_matrix_to_shapely(affine_matrix=affine_matrix)
+
+
+def test_compute_transformation__similarity_reflection() -> None:
+    """Mirrored coordinate systems are matched exactly"""
+    query = np.array([[100, 100], [1900, 100], [100, 900]])
+    reference = query * [-0.5, 0.5] + [76000, 0]
+    transformation = compute_transformation(query, reference, transformation_type="similarity")
+    np.testing.assert_allclose(transformation, [[-0.5, 0, 76000], [0, 0.5, 0], [0, 0, 1]], atol=1e-6)

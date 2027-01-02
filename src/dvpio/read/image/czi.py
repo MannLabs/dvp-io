@@ -21,10 +21,10 @@ class CZIPixelType(Enum):
     Documented pixel types https://zeiss.github.io/libczi/accessors.html
     """
 
-    Gray8 = (1, np.uint16, None)
+    Gray8 = (1, np.uint8, None)
     Gray16 = (1, np.uint16, None)
     Gray32Float = (1, np.float32, None)
-    Bgr24 = (3, np.uint16, ["b", "g", "r"])
+    Bgr24 = (3, np.uint8, ["b", "g", "r"])
     Bgr48 = (3, np.uint16, ["b", "g", "r"])
     Bgr96Float = (3, np.float32, ["b", "g", "r"])
     Invalid = (np.nan, np.nan, np.nan)
@@ -244,7 +244,7 @@ def read_czi(
             slide=czidoc_r,
             coords=chunk_coords,
             n_channel=dimensionality,
-            dtype=pixel_spec.dtype,
+            dtype=CZIPixelType[czidoc_r.get_channel_pixel_type(channel)].dtype,
             channel=channel,
             scene=scene,
             timepoint=timepoint,

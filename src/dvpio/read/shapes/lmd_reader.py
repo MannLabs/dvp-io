@@ -92,8 +92,8 @@ def transform_shapes(
         to_coordinate_system=LMD_COORD_NAME,
     )
 
-    # Store original calibration points
-    transformed_shapes.attrs["lmd_calibration_points"] = calibration_points_source
+    # Store original calibration points (as list, arrays cannot be written to zarr)
+    transformed_shapes.attrs["lmd_calibration_points"] = calibration_points_source.tolist()
 
     return transformed_shapes
 
