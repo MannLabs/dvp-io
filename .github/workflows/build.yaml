@@ -18,6 +18,10 @@ jobs:
         platform: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          fetch-depth: 0
+          persist-credentials: false
       - name: Set up Python 3.14
         uses: actions/setup-python@v7.1.0
         with:
