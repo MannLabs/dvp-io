@@ -1,11 +1,15 @@
+from pathlib import Path
+
 import geopandas as gpd
 import numpy as np
 import pytest
+import spatialdata as sd
 from numpy.typing import NDArray
 from scipy.optimize import linear_sum_assignment as lsa
 from scipy.spatial.distance import cdist
 from shapely import Polygon
 from spatialdata.models import PointsModel, ShapesModel
+from spatialdata.testing import assert_elements_are_identical
 from spatialdata.transformations import BaseTransformation
 
 from dvpio.read.shapes import read_lmd, transform_shapes
@@ -74,3 +78,16 @@ def test_read_lmd_transformation(path: str, calibration_points: NDArray[np.float
 
     assert "to_lmd" in lmd_shapes.attrs.get("transform")
     assert isinstance(lmd_shapes.attrs.get("transform").get("to_lmd"), BaseTransformation)
+
+
+def test_read_lmd__roundtrip(tmp_path: Path) -> None:
+    """Test that read_lmd output is preserved when writing and reading it with spatialdata"""
+    sdata_path = tmp_path / "lmd.zarr"
+    lmd_shapes = read_lmd("./data/blobs/blobs/shapes/all_tiles_contours.xml", calibration_points_image)
+
+    sd.SpatialData(shapes={"shapes": lmd_shapes}).write(sdata_path)
+    result = sd.read_zarr(sdata_path)["shapes"]
+
+    assert_elements_are_identical(result, lmd_shapes)
+    # The spatialdata helper only compares transformations, not custom attributes
+    assert result.attrs["lmd_calibration_points"] == lmd_shapes.attrs["lmd_calibration_points"]

@@ -1,9 +1,28 @@
+from pathlib import Path
+
 import numpy as np
 import openslide
 import pytest
+import spatialdata as sd
+import tifffile
+from spatialdata.testing import assert_elements_are_identical
 
 from dvpio.read.image import read_openslide
 from dvpio.read.image.openslide import _get_img
+
+
+@pytest.fixture()
+def pyramidal_tiff_path(tmp_path: Path) -> Path:
+    """Small two-level slide, as writing the full mirax test slide would require ~90 GB of uncompressed data"""
+    path = tmp_path / "slide.tiff"
+    image = np.random.default_rng(42).integers(0, 256, size=(512, 1024, 3), dtype=np.uint8)
+
+    # Openslide only recognizes tiled tiffs, and lower resolutions only if they are flagged as reduced images
+    with tifffile.TiffWriter(path) as tiff:
+        tiff.write(image, tile=(256, 256), photometric="rgb")
+        tiff.write(image[::2, ::2], tile=(256, 256), photometric="rgb", subfiletype=1)
+
+    return path
 
 
 @pytest.mark.parametrize(
@@ -43,3 +62,14 @@ def test_read_openslide(dataset: str, xmin: int, xmax: int, ymin: int, ymax: int
     ref_image = np.array(slide.read_region((xmin, ymin), level=0, size=(xmax - xmin, ymax - ymin)))
 
     assert (test_image == ref_image).all()
+
+
+@pytest.mark.parametrize("pyramidal", [True, False])
+def test_read_openslide__roundtrip(pyramidal_tiff_path: Path, pyramidal: bool, tmp_path: Path) -> None:
+    """Test that read_openslide output is preserved when writing and reading it with spatialdata"""
+    sdata_path = tmp_path / "openslide.zarr"
+    image = read_openslide(str(pyramidal_tiff_path), chunk_size=(256, 256), pyramidal=pyramidal)
+
+    sd.SpatialData(images={"image": image}).write(sdata_path)
+
+    assert_elements_are_identical(sd.read_zarr(sdata_path)["image"], image)

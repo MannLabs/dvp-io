@@ -1,6 +1,10 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
+import spatialdata as sd
 from pylibCZIrw import czi as pyczi
+from spatialdata.testing import assert_elements_are_identical
 
 from dvpio.read.image import read_czi
 
@@ -94,3 +98,22 @@ def test_read_czi_scene_error(dataset: str, scene: int | None) -> None:
     """Test to read a non-existent scene from a multi-scene czi image"""
     with pytest.raises(ValueError, match="not found in CZI file"):
         read_czi(dataset, scene=scene)
+
+
+@pytest.mark.parametrize(
+    ("dataset",),
+    [
+        ("./data/zeiss/zeiss/rect-upper-left.czi",),
+        ("./data/zeiss/zeiss/rect-upper-left.multi-channel.czi",),
+        ("./data/zeiss/zeiss/rect-upper-left.rgb.czi",),
+    ],
+    ids=("Single gray scale", "Multi gray scale", "BGR"),
+)
+def test_read_czi__roundtrip(dataset: str, tmp_path: Path) -> None:
+    """Test that read_czi output is preserved when writing and reading it with spatialdata"""
+    sdata_path = tmp_path / "czi.zarr"
+    image = read_czi(dataset)
+
+    sd.SpatialData(images={"image": image}).write(sdata_path)
+
+    assert_elements_are_identical(sd.read_zarr(sdata_path)["image"], image)
