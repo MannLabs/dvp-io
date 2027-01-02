@@ -4,7 +4,7 @@ requires = [ "hatchling" ]
 
 [project]
 name = "dvp-io"
-version = "0.5.0"
+version = "0.5.2-dev0"
 description = "Read and write funtionalities from and to spatialdata for deep visual proteomics"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -14,13 +14,15 @@ maintainers = [
 authors = [
   { name = "Lucas Diedrich" },
 ]
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10"
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+
 ]
 dependencies = [
   "alphabase",

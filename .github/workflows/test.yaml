@@ -36,7 +36,9 @@ jobs:
           - os: ubuntu-latest
             python: "3.13"
           - os: ubuntu-latest
-            python: "3.13"
+            python: "3.14"
+          - os: ubuntu-latest
+            python: "3.14"
             pip-flags: "--pre"
             name: PRE-RELEASE DEPENDENCIES
 
@@ -47,16 +49,16 @@ jobs:
       PYTHON: ${{ matrix.python }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up Python ${{ matrix.python }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python }}
           cache: "pip"
           cache-dependency-path: "**/pyproject.toml"
 
       - name: Download artifact of test data
-        uses: dawidd6/action-download-artifact@v6
+        uses: dawidd6/action-download-artifact@v28
         with:
           workflow: prepare_test_data.yaml
           name: data
@@ -88,6 +90,6 @@ jobs:
         run: |
           coverage report
       - name: Upload coverage
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
