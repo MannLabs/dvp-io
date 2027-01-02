@@ -114,17 +114,21 @@ def write_ome_tiff(
     -------
     Writes an `OME-TIFF` image to `path`
 
-    Example
-    -------
+    Examples
+    --------
+    Write an image with default parameters:
 
-    .. code-block:: python
+    >>> import tifffile
+    >>> from dvpio.write.image import write_ome_tiff
+    >>> write_ome_tiff("image.ome.tiff", sdata["blobs_image"])
+    >>> tifffile.imread("image.ome.tiff").shape
+    (3, 64, 64)
 
-        # Write an image with default parameters
-        write_ome_tiff(path, sdata["image"])
+    Write a multiscale image at a lower resolution level:
 
-        # Write a multiscale image at a lower resolution level
-        write_ome_tiff(path, sdata["multiscale_image"], level=2)
-
+    >>> write_ome_tiff("image_level2.ome.tiff", sdata["blobs_multiscale_image"], level=2)
+    >>> tifffile.imread("image_level2.ome.tiff").shape
+    (3, 16, 16)
     """
     sd.models.Image2DModel().validate(image)
 

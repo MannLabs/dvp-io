@@ -51,35 +51,31 @@ def write_lmd(
     -------
     Saves to path
 
-    Example
-    -------
-    .. code-block:: python
+    Examples
+    --------
+    Export shapes that are already in the Leica coordinate system, i.e. with an identity transformation.
+    The calibration points are printed during the export:
 
-        from spatialdata.models import ShapesModel, PointsModel
-        from tempfile import mkdtemp
-        from dvpio.write import write_lmd
+    >>> from dvpio.write.shapes import write_lmd
+    >>> write_lmd(
+    ...     path="shapes.xml",
+    ...     annotation=shapes,
+    ...     calibration_points=calibration_points,
+    ...     affine_transformation=np.eye(3),
+    ...     annotation_name_column="name",
+    ...     annotation_well_column="well",
+    ...     custom_attribute_columns=["area", "cell_type"],
+    ...     overwrite=True,
+    ... )
+    [0. 0.]
+    [10. 10.]
+    [ 0. 10.]
 
-        annotation = ShapesModel.parse(
-            gpd.GeoDataFrame(
-                data={"name": ["001"], "well": ["A1"], "area": [0.8], "cell_type": ["T cell"]},
-                geometry=[shapely.Polygon([[0, 0], [0, 1], [1, 0], [0, 0]])],
-            )
-        )
+    The exported shapes can be read again:
 
-        calibration_points = PointsModel.parse(np.array([[0, 0], [1, 1], [0, 1]]))
-
-        path = os.path.join(mkdtemp(), "test.xml")
-
-        write_lmd(
-            path=path,
-            annotation=annotation,
-            calibration_points=calibration_points,
-            annotation_name_column=annotation_name_column,
-            annotation_well_column=annotation_well_column,
-            custom_attribute_columns=["area", "cell_type"],
-            overwrite=True,
-        )
-
+    >>> from dvpio.read.shapes import read_lmd
+    >>> read_lmd("shapes.xml", calibration_points_image=calibration_points)["well"].tolist()
+    ['A1', 'A2']
     """
     # Validate input
     sd.models.ShapesModel.validate(annotation)
