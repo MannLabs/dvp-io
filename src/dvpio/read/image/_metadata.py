@@ -359,56 +359,32 @@ def read_metadata(path: str, image_type: Literal["czi", "openslide"], parse_meta
         - channel_names: list[str] | None
             List of channel names
 
-    Example
-    -------
+    Examples
+    --------
+    Get controlled attributes from the metadata:
 
-    .. code-block:: python
+    >>> from dvpio.read.image import read_czi, read_metadata
+    >>> image_metadata = read_metadata(czi_path, image_type="czi")
+    >>> image_metadata
+    {'channel_id': [0, 1],
+     'channel_names': ['DAPI', 'GFP'],
+     'image_type': 'czi',
+     'mpp_x': 2e-07,
+     'mpp_y': 2e-07,
+     'mpp_z': 1e-06,
+     'objective_nominal_magnification': None}
 
-        import spatialdata as sd
-        from dvpio.read.image import read_czi, parse_metadata
+    Get the full metadata document:
 
-        img_path = "./data/kabatnik2023_20211129_C1.czi"
+    >>> full_metadata = read_metadata(czi_path, image_type="czi", parse_metadata=False)
+    >>> list(full_metadata)
+    ['ImageDocument']
 
-        # Initialize spatialdata
-        sdata = sd.SpatialData()
+    Assign the metadata to the `spatialdata.SpatialData.attrs` slot for future reference.
+    It is recommended to use the same name as the image:
 
-        # Assign image
-        sdata.images["image"] = read_czi(img_path)
-
-        # Get controlled attributes from metadata
-        image_metadata = parse_metadata(img_path, image_type="czi", parse_metadata=True)
-        image_metadata
-        > {
-            'channel_id': [0],
-            'channel_names': ['TL Brightfield'],
-            'image_type': 'czi',
-            'mpp_x': 2.1999999999999998e-07,
-            'mpp_y': 2.1999999999999998e-07,
-            'mpp_z': 1.5e-06,
-            'objective_nominal_magnification': 20.0
-        }
-
-        # Get the full metadata document
-        image_metadata = parse_metadata(img_path, image_type="czi", parse_metadata=False)
-        > {
-        'ImageDocument':
-            {'Metadata':
-                ...
-                }
-            ...
-            }
-        ...
-        }
-
-        # Assign it to spatialdata.SpatialData.attrs slot for future reference
-        # It is recommended to use the same name as the image
-        sdata.attrs["metadata"] = {
-            "image": image_metadata
-        }
-
-        # Write
-        # sdata.write("/path/to/sdata.zarr")
-
+    >>> sdata = sd.SpatialData(images={"image": read_czi(czi_path)})
+    >>> sdata.attrs["metadata"] = {"image": image_metadata}
     """
     if image_type == "czi":
         metadata = CZIImageMetadata.from_file(path)

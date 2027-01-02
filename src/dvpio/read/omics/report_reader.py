@@ -89,26 +89,24 @@ def parse_df(
             - .obs Contains content of df.index
             - .var contains content of df.columns
 
-    Example
-    -------
-    .. code-block:: python
+    Examples
+    --------
+    >>> from dvpio.read.omics import parse_df
+    >>> df = pd.DataFrame(np.arange(9).reshape(3, 3), columns=["G1", "G2", "G3"], index=["A", "B", "C"])
+    >>> df = df.rename_axis(columns="gene", index="sample")
+    >>> adata = parse_df(df)
+    >>> adata.shape
+    (3, 3)
+    >>> adata.obs.columns.tolist(), adata.var.columns.tolist()
+    (['sample'], ['gene'])
 
-        import numpy as np
-        import pandas as pd
-        from dvpio.read.omics import parse_df
+    Use the sample names as index of `.obs`:
 
-        df = pd.DataFrame(np.arange(9).reshape(3, 3), columns=["G1", "G2", "G3"], index=["A", "B", "C"])
-        df = df.rename_axis(columns="gene", index="sample")
-
-        adata = parse_df(df)
-
-        assert adata.shape == (3, 3)
-        assert "sample" in adata.obs.columns
-        assert "gene" in adata.var.columns
-
-        adata = parse_df(df, obs_index="sample")
-        assert "sample" not in adata.obs.columns
-        assert adata.obs.index.name == "sample"
+    >>> adata = parse_df(df, obs_index="sample")
+    >>> adata.obs.columns.tolist()
+    []
+    >>> adata.obs_names.tolist()
+    ['A', 'B', 'C']
     """
     X = df.to_numpy()
 
@@ -174,25 +172,28 @@ def read_precursor_table(
         - adata.var
             Stores features
 
-    Example
-    -------
+    Examples
+    --------
+    List the available readers:
 
-    .. code-block:: python
+    >>> from dvpio.read.omics import available_reader, read_precursor_table
+    >>> available_reader()
+    ['alphadia', ..., 'diann', 'maxquant', ...]
 
-        from dvpio.io.read.omics import read_report, available_reader
+    Read the precursor intensities of a DIANN report:
 
-        print(available_reader())
-        > ['alphadia', 'alphadia_parquet', 'alphapept', 'diann', 'maxquant', ...]
-
-        path = ...
-        adata = read_precursor_table(
-            path,
-            reader_type="diann",
-            intensity_column="Precursor.Normalised",
-            raw_name_column="File.Name",
-            protein_id_column="Protein.Names"
-        )
-
+    >>> adata = read_precursor_table(
+    ...     precursor_path,
+    ...     reader_type="diann",
+    ...     intensity_column="Precursor.Normalised",
+    ...     raw_name_column="File.Name",
+    ...     protein_id_column="Protein.Names",
+    ... )
+    >>> adata.to_df()
+    proteins    P1    P2
+    raw_name
+    sample1   10.0  20.0
+    sample2   30.0   NaN
     """
     if reader_type not in available_reader():
         raise ValueError(f"Argument reader_type must be one of {''.join(available_reader())}, not {reader_type}")
@@ -244,7 +245,7 @@ def read_pg_table(
     ----------
     path
         Path to protein group matrix
-    reader_type
+    search_engine
         Name of engine output, pass the method name of the corresponding reader. You can
         list all available readers with the :func:`dvpio.read.omics.available_reader` helper function
     column_mapping
@@ -272,29 +273,31 @@ def read_pg_table(
         - adata.var
             Stores features and feature metadata.
 
-    Example
-    -------
+    Examples
+    --------
+    Read the raw intensities of a MaxQuant report:
 
-    .. code-block:: python
+    >>> from dvpio.read.omics import read_pg_table
+    >>> adata = read_pg_table(pg_path, search_engine="maxquant")
+    >>> adata.X
+    array([[10., 20., 30.],
+           [40., 50., 60.]])
+    >>> adata.var["uniprot_ids"].tolist()
+    ['P1', 'P2', 'P3']
 
-        from dvpio.io.read.omics import read_report
+    Read the LFQ values instead:
 
-        alphadia_path = ...
-        adata = read_pg_table(alphadia_path, reader_type="alphadia")
+    >>> adata = read_pg_table(pg_path, search_engine="maxquant", measurement_regex="lfq")
+    >>> adata.X
+    array([[11., 21., 31.],
+           [41., 51., 61.]])
 
-        maxquant_path = ...
-        # Read LFQ values from MaxQuant report
-        adata = read_pg_table(maxquant_path, reader_type="maxquant", measurement_regex="lfq")
+    Get available regular expressions:
 
-    Get available regular expressions
-
-    .. code-block:: python
-
-        from alphabase.pg_reader import pg_reader_provider
-
-        alphapept_reader = pg_reader_provider.get_reader("alphapept")
-        alphapept_reader.get_preconfigured_regex()
-        > {'raw': '^.*(?<!_LFQ)$', 'lfq': '_LFQ$'}
+    >>> from alphabase.pg_reader import pg_reader_provider
+    >>> alphapept_reader = pg_reader_provider.get_reader("alphapept")
+    >>> alphapept_reader.get_preconfigured_regex()
+    {'raw': '^.*(?<!_LFQ)$', 'lfq': '_LFQ$'}
 
     See Also
     --------

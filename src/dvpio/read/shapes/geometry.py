@@ -53,17 +53,9 @@ def affine_matrix_to_shapely(affine_matrix: np.ndarray) -> np.ndarray:
 
     Examples
     --------
-
-    .. code-block:: python
-
-        array = np.array([
-            ['a', 'b', 'x0'],
-            ['c', 'd', 'y0'],
-            ['0', '0', '1']
-        ])
-
-        affine_matrix_to_shapely(array)
-        > ['a', 'b', 'c', 'd', 'x0', 'y0']
+    >>> array = np.array([["a", "b", "x0"], ["c", "d", "y0"], ["0", "0", "1"]])
+    >>> affine_matrix_to_shapely(array).tolist()
+    ['a', 'b', 'c', 'd', 'x0', 'y0']
     """
     if affine_matrix.shape != (3, 3):
         raise ValueError(f"Expected matrix of shape (3, 3), got {affine_matrix.shape}")

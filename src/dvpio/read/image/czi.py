@@ -163,42 +163,30 @@ def read_czi(
     :class:`spatialdata.models.Image2DModel`
 
 
-    Example
-    -------
+    Examples
+    --------
+    We can read czi images with a very simple API:
 
-    We can read czi images with a very simple API
-
-    .. code-block:: python
-
-        from dvpio.read.image import read_czi
-
-        czi_path = ...
-        read_czi(czi_path)
-        # > <xarray.DataArray 'image' (c: 2, y: 1440, x: 21718)> Size: 125MB
+    >>> from dvpio.read.image import read_czi
+    >>> image = read_czi(czi_path)
+    >>> dict(image.sizes)
+    {'c': 2, 'y': 32, 'x': 164}
 
     Note that you can also select subsets of the data that you would like to read.
     Currently, the function supports reading specific channel indices, scenes (regions of interest),
-    timepoint indices, or z-stack indices. This might significantly reduce the storage demands of your data
+    timepoint indices, or z-stack indices. This might significantly reduce the storage demands of your data.
+    For example, only read the first scene:
 
-    .. code-block:: python
-
-        czi_path_multi_scene = ...
-        # Only read the first scene
-        read_czi(czi_path_multi_scene, scene=0)
-        # > <xarray.DataArray 'image' (c: 2, y: 1416, x: 1960)> Size: 11MB
+    >>> image = read_czi(czi_path, scene=0)
+    >>> dict(image.sizes)
+    {'c': 2, 'y': 32, 'x': 64}
 
     You can pass additional keyword arguments to :meth:`spatialdata.models.Image2DModel.parse`. For example,
-    to generate a pyramidal image for overall faster data access, pass the `scale_factors` argument
+    to generate a pyramidal image for overall faster data access, pass the `scale_factors` argument:
 
-    .. code-block:: python
-
-        # Create a pyramidal data representation
-        read_czi(czi_path_multi_scene, scale_factors=[2, 2, 2])
-        # > <xarray.DataTree>
-        #   Group: /
-        #   |-- Group: /scale0
-        #   |-- Group: /scale1
-        #   `-- Group: /scale2
+    >>> image = read_czi(czi_path, scale_factors=[2, 2])
+    >>> list(image.children)
+    ['scale0', 'scale1', 'scale2']
     """
     # Read slide
     czidoc_r = pyczi.CziReader(path)
