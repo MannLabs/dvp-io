@@ -35,6 +35,7 @@ dependencies = [
   "pydantic",
   "pylibczirw",
   "spatialdata>=0.4",
+  "xsdata<27",        # TODO: Remove once ome-types supports xsdata 27 (https://github.com/imaging-formats/ome-types/pull/322)
 ]
 optional-dependencies.dev = [
   "pre-commit",
