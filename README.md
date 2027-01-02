@@ -19,7 +19,7 @@ and the [FAQs][].
 
 ## Installation
 
-You need to have Python 3.10 or newer installed on your system.
+You need to have Python 3.11 or newer installed on your system.
 
 ### Users
 
@@ -27,7 +27,7 @@ Install the latest release of `dvp-io` from [PyPI](https://pypi.org/project/dvp-
 
 ```bash
 # Optional: Create a suitable conda envionemnt
-conda create -n dvpio python=3.11 -y  && conda activate dvpio
+conda create -n dvpio python=3.14 -y  && conda activate dvpio
 ```
 
 ```bash
