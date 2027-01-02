@@ -1,6 +1,8 @@
+from pathlib import Path
 from typing import Any
 
 import pytest
+import spatialdata as sd
 from pydantic import BaseModel
 
 from dvpio.read.image._metadata import (
@@ -166,9 +168,23 @@ def test_czi_read_metadata(path, ground_truth):
     assert all(metadata[k] == ground_truth[k] for k in metadata.keys())
 
 
-@pytest.mark.skip("Skip due to error that only occurs in tests")
 @pytest.mark.parametrize(["path", "ground_truth"], ((k, v) for k, v in OPENSLIDE_GROUND_TRUTH.items()))
 def test_openslide_read_metadata(path, ground_truth):
-    metadata = read_metadata(path, image_type="czi", parse_metadata=True)
+    metadata = read_metadata(path, image_type="openslide", parse_metadata=True)
 
     assert all(metadata[k] == ground_truth[k] for k in metadata.keys())
+
+
+@pytest.mark.parametrize(
+    ("path", "image_type"),
+    [*((path, "czi") for path in CZI_GROUND_TRUTH), *((path, "openslide") for path in OPENSLIDE_GROUND_TRUTH)],
+)
+def test_read_metadata__roundtrip(path: str, image_type: str, tmp_path: Path) -> None:
+    """Test that read_metadata output is preserved when writing and reading it with spatialdata"""
+    sdata_path = tmp_path / "metadata.zarr"
+    metadata = read_metadata(path, image_type=image_type, parse_metadata=True)
+
+    sd.SpatialData(attrs=metadata).write(sdata_path)
+    result = sd.read_zarr(sdata_path).attrs
+
+    assert {key: result[key] for key in metadata} == metadata

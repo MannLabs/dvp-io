@@ -26,6 +26,7 @@ classifiers = [
 dependencies = [
   "alphabase",
   "anndata",
+  "geopandas>=1.2",
   "ome-types",
   "openslide-bin",
   "openslide-python",
