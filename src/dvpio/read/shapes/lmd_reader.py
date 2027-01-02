@@ -15,7 +15,7 @@ def transform_shapes(
     calibration_points_target: PointsModel,
     calibration_points_source: PointsModel,
     *,
-    transformation_type: Literal["similarity", "affine", "euclidean"] = "affine",
+    transformation_type: Literal["affine", "similarity", "euclidean"] = "affine",
 ) -> ShapesModel:
     """Apply coordinate transformation to shapes based on calibration points from a target and a source
 
